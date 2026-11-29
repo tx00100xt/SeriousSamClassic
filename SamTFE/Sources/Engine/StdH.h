@@ -50,6 +50,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <winsock2.h>
 #include <windows.h>
 #include <mmsystem.h> // for timers
+#elif defined(PLATFORM_DREAMCAST)
+#include <stdlib.h>   // KallistiOS: no SDL, platform code lives in Base/Dreamcast
 #else
 #include "SDL.h"
 #endif

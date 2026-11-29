@@ -35,7 +35,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #endif
 
 
-#ifdef PLATFORM_UNIX  /* rcg10042001 */
+#if defined(PLATFORM_UNIX) && !defined(PLATFORM_DREAMCAST)  /* rcg10042001 */
 #include "SDL_assert.h"
 #ifdef PLATFORM_FREEBSD
 #undef _assert
