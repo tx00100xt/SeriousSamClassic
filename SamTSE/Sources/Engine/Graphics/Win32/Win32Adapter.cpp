@@ -8,4 +8,9 @@ ULONG DetermineDesktopWidth(void)
   return((ULONG) ::GetSystemMetrics(SM_CXSCREEN));
 }
 
+ULONG DetermineDesktopHeight(void)
+{
+  return((ULONG) ::GetSystemMetrics(SM_CYSCREEN));
+}
+
 

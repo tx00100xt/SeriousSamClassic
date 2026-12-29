@@ -93,6 +93,7 @@ __extern BOOL bMenuRendering = FALSE;
 extern BOOL _bDefiningKey;
 static BOOL _bReconsiderInput = FALSE;
 __extern PIX  _pixDesktopWidth = 0;    // desktop width when started (for some tests)
+__extern PIX  _pixDesktopHeight = 0;   // desktop height when started (for the desktop aspect ratio)
 
 static INDEX sam_iMaxFPSActive   = 500;
 static INDEX sam_iMaxFPSInactive = 10;
@@ -703,8 +704,10 @@ BOOL Init( HINSTANCE hInstance, int nCmdShow, CTString strCmdLine)
   // remember desktop width
 #ifdef PLATFORM_UNIX
   _pixDesktopWidth = DetermineDesktopWidth();
+  _pixDesktopHeight = DetermineDesktopHeight();
 #else
   _pixDesktopWidth = ::GetSystemMetrics(SM_CXSCREEN);
+  _pixDesktopHeight = ::GetSystemMetrics(SM_CYSCREEN);
 #endif
 
   // prepare main window

@@ -18,6 +18,15 @@ ULONG DetermineDesktopWidth(void)
     return(mode.w);
 } // DetermineDesktopWidth
 
+ULONG DetermineDesktopHeight(void)
+{
+    const int dpy = 0;   // same display as DetermineDesktopWidth()
+    SDL_DisplayMode mode;
+    const int rc = SDL_GetDesktopDisplayMode(dpy, &mode);
+    ASSERT(rc == 0);
+    return(mode.h);
+} // DetermineDesktopHeight
+
 // end of SDLAdapter.cpp ...
 
 

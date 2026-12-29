@@ -60,6 +60,7 @@ BOOL CDS_SetMode( PIX pixSizeI, PIX pixSizeJ, enum DisplayDepth dd);
 void CDS_ResetMode(void);
 
 ULONG DetermineDesktopWidth(void);
+ULONG DetermineDesktopHeight(void);
 
 #endif  /* include-once check. */
 
