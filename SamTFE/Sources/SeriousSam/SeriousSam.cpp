@@ -93,8 +93,9 @@ __extern BOOL bMenuRendering = FALSE;
 extern BOOL _bDefiningKey;
 static BOOL _bReconsiderInput = FALSE;
 __extern PIX  _pixDesktopWidth = 0;    // desktop width when started (for some tests)
+__extern PIX  _pixDesktopHeight = 0;   // desktop height when started (for the desktop aspect ratio)
 
-static INDEX sam_iMaxFPSActive   = 500;
+static INDEX sam_iMaxFPSActive   = 144;  // was 500: rendering far above the display rate only burns CPU
 static INDEX sam_iMaxFPSInactive = 10;
 static INDEX sam_bPauseOnMinimize = TRUE; // auto-pause when window has been minimized
 __extern INDEX sam_bWideScreen = FALSE;
@@ -352,7 +353,8 @@ static void UpdatePauseState(void)
 void LimitFrameRate(void)
 {
   // do not limit FPS on the Pandora, it's not powerfull enough and doesn't "iconise" games either
-  #if !PLATFORM_NOT_X86
+  // (only there: other non-x86 machines such as Apple Silicon need the limit like x86 does)
+  #if !defined(PLATFORM_PANDORA) && !defined(PLATFORM_PYRA)
   // measure passed time for each loop
   static CTimerValue tvLast(-1.0f);
   CTimerValue tvNow   = _pTimer->GetHighPrecisionTimer();
@@ -703,8 +705,10 @@ BOOL Init( HINSTANCE hInstance, int nCmdShow, CTString strCmdLine)
   // remember desktop width
 #ifdef PLATFORM_UNIX
   _pixDesktopWidth = DetermineDesktopWidth();
+  _pixDesktopHeight = DetermineDesktopHeight();
 #else
   _pixDesktopWidth = ::GetSystemMetrics(SM_CXSCREEN);
+  _pixDesktopHeight = ::GetSystemMetrics(SM_CYSCREEN);
 #endif
 
   // prepare main window

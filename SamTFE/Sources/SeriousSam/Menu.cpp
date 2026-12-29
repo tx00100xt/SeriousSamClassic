@@ -745,6 +745,26 @@ void SetAspectRatioInList(INDEX iAsp, PIX aspSizeI, PIX aspSizeJ)
   str.PrintF("%d:%d", aspSizeI, aspSizeJ);
 }
 
+// the desktop's own aspect ratio (e.g. 1470x956 on a MacBook Air), offered as the last
+// aspect ratio so that the exact desktop size can be selected
+extern PIX _pixDesktopWidth;
+extern PIX _pixDesktopHeight;
+static BOOL HasDesktopAspectRatio(void)
+{
+  return _pixDesktopWidth>0 && _pixDesktopHeight>0;
+}
+static BOOL IsDesktopAspectRatio(PIX aspSizeI, PIX aspSizeJ)
+{
+  return HasDesktopAspectRatio() && aspSizeI==_pixDesktopWidth && aspSizeJ==_pixDesktopHeight;
+}
+static void AddDesktopAspectRatio(void)
+{
+  if (!HasDesktopAspectRatio()) return;
+  SetAspectRatioInList(_ctAspectRatios, _pixDesktopWidth, _pixDesktopHeight);
+  _astrAspectRatioTexts[_ctAspectRatios] = TRANS("Desktop");
+  _ctAspectRatios++;
+}
+
 // set new thumbnail
 void SetThumbnail(CTFileName fn)
 {
@@ -5032,8 +5052,8 @@ static void FillAspectRatiosList(void)
 
 	// if window
     long acount = ARRAYCOUNT(apixAspectRatios);
-    _astrAspectRatioTexts = new CTString    [acount];
-    _admAspectRatioModes  = new CDisplayMode[acount];
+    _astrAspectRatioTexts = new CTString    [acount+1];
+    _admAspectRatioModes  = new CDisplayMode[acount+1];
 	if( mgFullScreenTrigger.mg_iSelected==0)
 	{
 	    for(_ctAspectRatios = 0 ; _ctAspectRatios < acount; _ctAspectRatios++)
@@ -5055,6 +5075,7 @@ static void FillAspectRatiosList(void)
 	    }
 	    _ctAspectRatios = iAsp;
 	}
+	AddDesktopAspectRatio();
 	mgAspectRatiosTrigger.mg_astrTexts = _astrAspectRatioTexts;
 	mgAspectRatiosTrigger.mg_ctTexts = _ctAspectRatios;
 
@@ -5082,8 +5103,8 @@ static void FillResolutionsList()
     float ratio=(float)aspSizeI / (float)aspSizeJ;
 
     _ctResolutions = ARRAYCOUNT(apixWidths);
-    _astrResolutionTexts = new CTString    [_ctResolutions];
-    _admResolutionModes  = new CDisplayMode[_ctResolutions];
+    _astrResolutionTexts = new CTString    [_ctResolutions+1];
+    _admResolutionModes  = new CDisplayMode[_ctResolutions+1];
     extern PIX _pixDesktopWidth;
     INDEX iRes=0;
     for( ; iRes<_ctResolutions; iRes++)
@@ -5093,6 +5114,12 @@ static void FillResolutionsList()
       if (apixWidths[iRes][1] == 1098) apixWidths[iRes][1] = 1080;
       if (apixWidths[iRes][1] == 769) apixWidths[iRes][1] = 768;
       SetResolutionInList( iRes, apixWidths[iRes][0], apixWidths[iRes][1]);
+    }
+    // with the desktop aspect ratio, end the list with the exact desktop size
+    if (IsDesktopAspectRatio(aspSizeI, aspSizeJ) && (iRes==0 || apixWidths[iRes-1][0]<_pixDesktopWidth)) {
+      _ctResolutions = iRes+1;
+      SetResolutionInList( iRes, _pixDesktopWidth, _pixDesktopHeight);
+      iRes++;
     }
     _ctResolutions = iRes;
 
