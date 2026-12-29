@@ -14,6 +14,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA. */
 
 #include <Engine/StdH.h>
+#include <cmath>
 //#pragma GCC optimize 0
 #include <Engine/World/World.h>
 #include <Engine/World/PhysicsProfile.h>
@@ -47,11 +48,13 @@ static inline void BoxToGrid(
   FLOAT fMinZ = boxEntity.Min()(3);
   FLOAT fMaxX = boxEntity.Max()(1);
   FLOAT fMaxZ = boxEntity.Max()(3);
-#ifdef __arm__
+#if defined(__arm__) || defined(__aarch64__)
+// ARM saturates out-of-range float->int conversions (x86 yields INT_MIN), so an
+// infinite or NaN box would span the whole grid; map it to one cell like x86 does.
 #if defined(PLATFORM_PANDORA) || defined(PLATFORM_PYRA)
-  #define Isinf(a) (((*(unsigned int*)&a)&0x7fffffff)==0x7f800000)
+  #define Isinf(a) (((*(unsigned int*)&a)&0x7fffffff)>=0x7f800000)
 #else
-  #define Isinf isinff
+  #define Isinf(a) (!std::isfinite(a))
 #endif
   iMinX = (Isinf(fMinX))?INDEX(GRID_MIN):Clamp(INDEX(floor(fMinX/GRID_CELLSIZE)), (INDEX)GRID_MIN, (INDEX)GRID_MAX);
   iMinZ = (Isinf(fMinZ))?INDEX(GRID_MIN):Clamp(INDEX(floor(fMinZ/GRID_CELLSIZE)), (INDEX)GRID_MIN, (INDEX)GRID_MAX);
